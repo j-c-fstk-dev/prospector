@@ -6,7 +6,7 @@ import { lerQr, normalizarCodigo } from '../api/crypto';
 import { Aviso, Topo } from '../components/ui';
 import type { Nav } from '../nav';
 import { simulador } from '../sim/registry';
-import { loja, nomeDoCelular, transporte, type Origem } from '../store';
+import { canal, loja, nomeDoCelular, transporte, type Origem } from '../store';
 
 const SIM: Origem = { tipo: 'sim' };
 
@@ -172,6 +172,9 @@ export function Escanear({ nav }: { nav: Nav }) {
         </button>
         <Aviso tipo="info">
           <b>Demonstração:</b> no aparelho simulado, toque em <b>Simular leitura do QR</b> na etiqueta.
+          <button type="button" className="acao so-celular" onClick={() => canal.emitir({ tipo: 'abrir_sim' })}>
+            Abrir aparelho simulado
+          </button>
         </Aviso>
       </main>
     </div>
@@ -352,6 +355,13 @@ export function InstaladorPin({ nav, id, origem }: { nav: Nav; id: string; orige
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
 
+  // Demonstração: simula o instalador apertando SEL 3 s e mostra o PIN do display na tela.
+  const ap = origem.tipo === 'sim' ? simulador.obter(id) : undefined;
+  const pinDemo = useSyncExternalStore(simulador.ouvir, () => ap?.pin?.valor ?? '');
+  useEffect(() => {
+    if (ap && !ap.pin) ap.entrarMenuInstalador();
+  }, [ap]);
+
   const entrar = async (e: FormEvent) => {
     e.preventDefault();
     if (!/^\d{6}$/.test(pin)) return setErro('O PIN tem 6 números.');
@@ -378,7 +388,7 @@ export function InstaladorPin({ nav, id, origem }: { nav: Nav; id: string; orige
       <form className="conteudo" onSubmit={entrar}>
         <div className="card">
           <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <li>No aparelho, segure a tecla <b>SEL</b> por 3 segundos.</li>
+            <li>No aparelho (versão Wi-Fi), segure a tecla <b>SEL</b> por 3 segundos.</li>
             <li>Escolha o menu <b>Instalador</b>. O display mostra um PIN de 6 números.</li>
             <li>Digite o PIN abaixo. Ele vale por 5 minutos e só uma vez.</li>
           </ol>
@@ -392,15 +402,45 @@ export function InstaladorPin({ nav, id, origem }: { nav: Nav; id: string; orige
             autoComplete="one-time-code"
             maxLength={6}
             value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+            onChange={(e) => {
+              setPin(e.target.value.replace(/\D/g, ''));
+              setErro('');
+            }}
             aria-describedby="pin-ajuda"
           />
           <span id="pin-ajuda" className="muted pequeno">Após 5 PINs errados, o aparelho bloqueia novas tentativas por 10 minutos.</span>
         </div>
         {erro && <Aviso tipo="err">{erro}</Aviso>}
-        <Aviso tipo="info">
-          <b>Demonstração:</b> no aparelho simulado, toque em <b>SEL 3 s</b> para ver o PIN no display.
-        </Aviso>
+        {origem.tipo === 'sim' && (
+          <Aviso tipo="info">
+            <b>Demonstração:</b> no aparelho real, o PIN aparece no display. Aqui o aparelho simulado já gerou um:
+            {pinDemo ? (
+              <>
+                <div className="lcd" style={{ display: 'block', width: 'fit-content', fontSize: 22, padding: '4px 14px', margin: '8px 0 2px' }} aria-label={`PIN no display: ${pinDemo}`}>
+                  {pinDemo}
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    className="acao"
+                    onClick={() => {
+                      setPin(pinDemo);
+                      setErro('');
+                    }}
+                  >
+                    Preencher PIN
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div>
+                <button type="button" className="acao" onClick={() => ap?.entrarMenuInstalador()}>
+                  Gerar novo PIN
+                </button>
+              </div>
+            )}
+          </Aviso>
+        )}
         <div className="empurra" />
         <button className="btn primario" type="submit" disabled={enviando || pin.length !== 6}>
           <KeyRound size={20} /> {enviando ? 'Conferindo…' : 'Entrar como instalador'}

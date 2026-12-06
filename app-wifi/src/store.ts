@@ -116,7 +116,7 @@ export function useStatus(p: Pareado | undefined, intervalo = 2000) {
 }
 
 // Pequeno canal entre o painel do simulador e o app (ex.: "simular leitura do QR").
-type Msg = { tipo: 'qr'; texto: string };
+type Msg = { tipo: 'qr'; texto: string } | { tipo: 'abrir_sim' };
 const canais = new Set<(m: Msg) => void>();
 export const canal = {
   emitir: (m: Msg) => canais.forEach((f) => f(m)),

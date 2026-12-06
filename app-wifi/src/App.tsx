@@ -37,7 +37,8 @@ export default function App() {
   useEffect(
     () =>
       canal.ouvir((m) => {
-        const q = m.tipo === 'qr' ? lerQr(m.texto) : null;
+        if (m.tipo === 'abrir_sim') return setSimAberto(true);
+        const q = lerQr(m.texto);
         if (q) {
           setChave((k) => k + 1);
           setPilha((p) => [...p.filter((x) => x.t !== 'escanear' && x.t !== 'codigo'), { t: 'conectar', id: q.id, codigo: q.codigo, origem: { tipo: 'sim' } }]);
