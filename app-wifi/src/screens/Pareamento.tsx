@@ -6,7 +6,7 @@ import { lerQr, normalizarCodigo } from '../api/crypto';
 import { Aviso, Topo } from '../components/ui';
 import type { Nav } from '../nav';
 import { simulador } from '../sim/registry';
-import { loja, nomeDoCelular, transporte, type Origem } from '../store';
+import { canal, loja, nomeDoCelular, transporte, type Origem } from '../store';
 
 const SIM: Origem = { tipo: 'sim' };
 
@@ -172,6 +172,9 @@ export function Escanear({ nav }: { nav: Nav }) {
         </button>
         <Aviso tipo="info">
           <b>Demonstração:</b> no aparelho simulado, toque em <b>Simular leitura do QR</b> na etiqueta.
+          <button type="button" className="acao so-celular" onClick={() => canal.emitir({ tipo: 'abrir_sim' })}>
+            Abrir aparelho simulado
+          </button>
         </Aviso>
       </main>
     </div>
@@ -378,7 +381,7 @@ export function InstaladorPin({ nav, id, origem }: { nav: Nav; id: string; orige
       <form className="conteudo" onSubmit={entrar}>
         <div className="card">
           <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <li>No aparelho, segure a tecla <b>SEL</b> por 3 segundos.</li>
+            <li>No aparelho (versão Wi-Fi), segure a tecla <b>SEL</b> por 3 segundos.</li>
             <li>Escolha o menu <b>Instalador</b>. O display mostra um PIN de 6 números.</li>
             <li>Digite o PIN abaixo. Ele vale por 5 minutos e só uma vez.</li>
           </ol>
@@ -392,7 +395,10 @@ export function InstaladorPin({ nav, id, origem }: { nav: Nav; id: string; orige
             autoComplete="one-time-code"
             maxLength={6}
             value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+            onChange={(e) => {
+              setPin(e.target.value.replace(/\D/g, ''));
+              setErro('');
+            }}
             aria-describedby="pin-ajuda"
           />
           <span id="pin-ajuda" className="muted pequeno">Após 5 PINs errados, o aparelho bloqueia novas tentativas por 10 minutos.</span>
@@ -400,6 +406,9 @@ export function InstaladorPin({ nav, id, origem }: { nav: Nav; id: string; orige
         {erro && <Aviso tipo="err">{erro}</Aviso>}
         <Aviso tipo="info">
           <b>Demonstração:</b> no aparelho simulado, toque em <b>SEL 3 s</b> para ver o PIN no display.
+          <button type="button" className="acao so-celular" onClick={() => canal.emitir({ tipo: 'abrir_sim' })}>
+            Abrir aparelho simulado
+          </button>
         </Aviso>
         <div className="empurra" />
         <button className="btn primario" type="submit" disabled={enviando || pin.length !== 6}>
