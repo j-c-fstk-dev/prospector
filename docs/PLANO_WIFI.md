@@ -1,6 +1,6 @@
 # Prospector III 560: conectividade Wi-Fi (demo local)
 
-Status: rascunho para revisão.
+Status: decisões confirmadas. Demo navegável em `app-wifi/` (ver o README dela). Contrato da API em `docs/API_LOCAL.md`.
 
 ## 1. Decisões
 
@@ -11,6 +11,8 @@ Status: rascunho para revisão.
 | Marca | Santhiago Tecnologias. |
 | Bomba | 1,5 HP. |
 | Perfis | Cliente (uso diário) e Instalador (configuração completa). |
+| Permissões | Cliente altera modo e temperatura máxima. Instalador altera tudo, inclusive diferenciais e display. |
+| Proteções no manual | Anticongelamento e alívio continuam ativos durante o controle manual. |
 | Acesso | Sem conta. Cada celular é pareado com um ou mais aparelhos específicos. |
 | Custo | Aplicativo gratuito, distribuído junto com o aparelho. |
 
@@ -18,7 +20,7 @@ Status: rascunho para revisão.
 
 Objetivo: só quem está fisicamente com o aparelho (ou com a etiqueta dele) consegue parear. Nenhum aparelho pode ser acessado por um celular qualquer.
 
-**Segredo por aparelho.** Cada aparelho sai de fábrica com um segredo aleatório único (128 bits ou mais), gravado na memória protegida do ESP32 e impresso na etiqueta como QR code, com um código curto de backup (ex.: `PRS-7K2F-9QXM`).
+**Segredo por aparelho.** Cada aparelho sai de fábrica com um ID público (ex.: `PRS-7K2F-9QXM`) e um código de pareamento aleatório de 16 caracteres (ex.: `KC3Y-FV5J-BZAC-H8YU`, cerca de 79 bits). Os dois vão impressos na etiqueta, junto com um QR code. O ESP32 guarda só uma chave derivada do código, nunca o código.
 
 **Pareamento do cliente (primeira vez):**
 1. O cliente escaneia o QR da etiqueta com o app.
@@ -28,7 +30,7 @@ Objetivo: só quem está fisicamente com o aparelho (ou com a etiqueta dele) con
 5. O app guarda o token e a lista de aparelhos pareados no próprio celular.
 
 **Pareamento do instalador:**
-- O aparelho mostra um **PIN de 6 dígitos** no display, válido por poucos minutos, ao entrar no menu de instalador (tecla SEL por 3 s, como no manual).
+- O aparelho mostra um **PIN de 6 dígitos** no display, válido por 5 minutos e de uso único, ao entrar no menu de instalador (tecla SEL por 3 s, como no manual).
 - Quem está fisicamente no aparelho gera o PIN. Não precisa de conta nem de QR extra.
 - O token do instalador tem escopo de instalador, com acesso a todos os parâmetros.
 
@@ -79,9 +81,9 @@ Pendências de texto (não bloqueiam o software):
 
 ## 5. Próximos passos
 
-1. Revisar o modelo de pareamento da seção 2.
-2. Blueprint das telas (cliente e instalador): pareamento, painel, controle manual, configurações, alertas e menu do instalador.
-3. Simulador da API (seção 3) e PWA conectada a ele.
-4. Entregar o contrato da seção 3 para a equipe de hardware.
+1. ~~Revisar o modelo de pareamento da seção 2.~~ Aprovado.
+2. ~~Blueprint das telas (cliente e instalador).~~ Feito.
+3. ~~Simulador da API e PWA conectada a ele.~~ Feito em `app-wifi/`.
+4. Entregar `docs/API_LOCAL.md` para a equipe de hardware.
 5. Testes com o aparelho real quando o módulo estiver pronto.
 6. Empacotamento para Play Store. Como o app acessa a rede local do aparelho, a opção provável é Capacitor (app nativo), não TWA. Confirmar antes.
